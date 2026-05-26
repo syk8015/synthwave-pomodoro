@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURA // Synthwave Pomodoro</title>
+    <!-- Google Fonts: Outfit for body, Share Tech Mono for the timer -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌌</text></svg>" />
+  </head>
+  <body>
+    <!-- Background Canvas for Synthwave Particles & Grid -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- Main Application Container -->
+    <main id="app">
+      <!-- App Header -->
+      <header class="app-header">
+        <div class="logo-container">
+          <span class="logo-accent">//</span>
+          <h1 class="logo-text">AURA</h1>
+          <span class="logo-sub">FOCUS ENGINE</span>
+        </div>
+
+        <!-- Synthesizer Ambient Sound Controls -->
+        <div class="sound-control-panel glass-card">
+          <div class="sound-toggle-btn-wrapper">
+            <button id="sound-toggle-btn" class="icon-btn" aria-label="Mute/Unmute Ambiance" title="Enable Space Ambiance">
+              <!-- Mute Icon (Initial) -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-mute"><rect x="2" y="10" width="4" height="4" rx="1"></rect><path d="M12 4v16l-6-6H6"></path></svg>
+              <!-- Unmute Icon (Hidden initially) -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-unmute" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            </button>
+            <span class="sound-panel-title">AMBIENT SYNTH</span>
+          </div>
+
+          <div class="sound-sliders-container">
+            <div class="slider-group">
+              <label for="slider-drone" class="slider-label">COSMIC DRONE</label>
+              <input type="range" id="slider-drone" min="0" max="100" value="30" class="neon-slider" />
+            </div>
+            <div class="slider-group">
+              <label for="slider-rain" class="slider-label">SPACE RAIN</label>
+              <input type="range" id="slider-rain" min="0" max="100" value="40" class="neon-slider" />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Layout -->
+      <section class="dashboard-grid">
+        <!-- LEFT COLUMN: Timer -->
+        <div class="timer-section glass-card">
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="focus">FOCUS</button>
+            <button class="mode-tab" data-mode="shortBreak">SHORT BREAK</button>
+            <button class="mode-tab" data-mode="longBreak">LONG BREAK</button>
+          </div>
+
+          <div class="timer-visual-container">
+            <svg class="progress-ring" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff0055" />
+                  <stop offset="100%" stop-color="#00f0ff" />
+                </linearGradient>
+                <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Background Circle -->
+              <circle class="progress-ring-bg" cx="100" cy="100" r="85" />
+              <!-- Animated Foreground Ring -->
+              <circle class="progress-ring-circle" id="timer-ring" cx="100" cy="100" r="85" stroke="url(#neonGradient)" />
+            </svg>
+
+            <!-- Digital Clock Display -->
+            <div class="timer-text-container">
+              <span id="timer-digits">25:00</span>
+              <span id="timer-status">ENGAGED</span>
+            </div>
+          </div>
+
+          <!-- Timer Actions -->
+          <div class="timer-controls">
+            <button id="btn-start-pause" class="neon-btn btn-primary">
+              <span class="btn-text">START ENGINE</span>
+              <span class="btn-glow"></span>
+            </button>
+            <button id="btn-reset" class="neon-btn btn-secondary" aria-label="Reset Timer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Task List and Stats -->
+        <div class="side-section">
+          <!-- Task Management -->
+          <div class="tasks-container glass-card">
+            <h2 class="section-title">TARGET SEQUENCES</h2>
+            <form id="add-task-form" class="task-form">
+              <input type="text" id="task-input" placeholder="Input target task..." autocomplete="off" required />
+              <button type="submit" class="task-add-btn" aria-label="Add Task">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </button>
+            </form>
+
+            <ul id="task-list" class="task-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+
+          <!-- Productivity Activity Tracker -->
+          <div class="stats-container glass-card">
+            <div class="stats-header">
+              <h2 class="section-title">LOG HISTORY</h2>
+              <span class="stats-total-count" id="total-focus-sessions">0 CYCLES</span>
+            </div>
+            
+            <div class="activity-grid-wrapper">
+              <!-- Weekdays label -->
+              <div class="activity-weekdays">
+                <span>M</span><span>W</span><span>F</span>
+              </div>
+              <div class="activity-grid-scroll">
+                <div class="activity-grid" id="activity-grid">
+                  <!-- Generated by JS: 14 weeks of history -->
+                </div>
+              </div>
+            </div>
+            
+            <div class="stats-footer">
+              <div class="legend">
+                <span class="legend-label">LEVELS:</span>
+                <span class="legend-cell level-0" title="0 cycles"></span>
+                <span class="legend-cell level-1" title="1 cycle"></span>
+                <span class="legend-cell level-2" title="2 cycles"></span>
+                <span class="legend-cell level-3" title="3+ cycles"></span>
+              </div>
+              <button id="btn-clear-stats" class="text-btn">RESET DATA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
